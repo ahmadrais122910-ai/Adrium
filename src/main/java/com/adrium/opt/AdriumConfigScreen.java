@@ -1,6 +1,5 @@
 package com.adrium.opt;
 
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -21,7 +20,6 @@ public class AdriumConfigScreen extends Screen {
     private final Screen parent;
     private final AdriumConfig workingConfig;
     private Category activeCategory = Category.ADRENO_GPU;
-    private String hoveredInfo = "Pilih opsi untuk melihat dampaknya pada Adreno dan shader.";
 
     public AdriumConfigScreen(Screen parent) {
         super(Component.literal("Adrium v1.0.1 Settings"));
@@ -76,7 +74,6 @@ public class AdriumConfigScreen extends Screen {
                     Component.literal("Entity/Particle Culling: " + (workingConfig.entityParticleCulling ? "ON" : "OFF")),
                     btn -> {
                         workingConfig.entityParticleCulling = !workingConfig.entityParticleCulling;
-                        hoveredInfo = "Mengurangi beban render entitas kecil & partikel jauh pada GPU Adreno.";
                         this.init();
                     }
             ).bounds(optX, optY, optWidth, 20).build());
@@ -89,7 +86,6 @@ public class AdriumConfigScreen extends Screen {
                             workingConfig.cullingDistance = 16;
                         }
                         workingConfig.sanitize();
-                        hoveredInfo = "Batas jarak culling utama (16-256m) di luar chunk rendering Sodium.";
                         this.init();
                     }
             ).bounds(optX, optY + 26, optWidth, 20).build());
@@ -98,7 +94,6 @@ public class AdriumConfigScreen extends Screen {
                     Component.literal("Zero-Allocation Hot Path: " + (workingConfig.zeroAllocationHotPath ? "ON" : "OFF")),
                     btn -> {
                         workingConfig.zeroAllocationHotPath = !workingConfig.zeroAllocationHotPath;
-                        hoveredInfo = "Menekan alokasi objek berulang di hot-path untuk membantu kestabilan 1% low.";
                         this.init();
                     }
             ).bounds(optX, optY + 52, optWidth, 20).build());
@@ -107,7 +102,6 @@ public class AdriumConfigScreen extends Screen {
                     Component.literal("Shader Load Guard (Iris): " + (workingConfig.shaderLoadGuard ? "ON" : "OFF")),
                     btn -> {
                         workingConfig.shaderLoadGuard = !workingConfig.shaderLoadGuard;
-                        hoveredInfo = "Menyesuaikan batas beban tambahan di luar shader pass saat shader aktif.";
                         this.init();
                     }
             ).bounds(optX, optY, optWidth, 20).build());
@@ -120,7 +114,6 @@ public class AdriumConfigScreen extends Screen {
                             workingConfig.shaderCullingDistance = 16;
                         }
                         workingConfig.sanitize();
-                        hoveredInfo = "Batas jarak culling khusus saat shader aktif (maksimal sama dengan Culling Distance).";
                         this.init();
                     }
             ).bounds(optX, optY + 26, optWidth, 20).build());
@@ -129,7 +122,6 @@ public class AdriumConfigScreen extends Screen {
                     Component.literal("Frame Budget Guard: " + (workingConfig.frameBudgetGuard ? "ON" : "OFF")),
                     btn -> {
                         workingConfig.frameBudgetGuard = !workingConfig.frameBudgetGuard;
-                        hoveredInfo = "Membatasi beban non-kritis saat frame time melonjak agar frametime lebih rata.";
                         this.init();
                     }
             ).bounds(optX, optY + 52, optWidth, 20).build());
@@ -141,7 +133,6 @@ public class AdriumConfigScreen extends Screen {
                         Component.literal((selected ? "[AKTIF] " : "") + "Profil: " + prof.name()),
                         btn -> {
                             workingConfig.applyProfile(prof);
-                            hoveredInfo = "Preset " + prof.name() + " diterapkan ke seluruh opsi.";
                             this.init();
                         }
                 ).bounds(optX, optY + (i * 26), optWidth, 20).build());
@@ -156,7 +147,6 @@ public class AdriumConfigScreen extends Screen {
                 Component.literal("Reset Default"),
                 btn -> {
                     workingConfig.applyProfile(AdriumConfig.Profile.BALANCED);
-                    hoveredInfo = "Seluruh opsi dikembalikan ke profil BALANCED.";
                     this.init();
                 }
         ).bounds(leftX, bottomY, btnW, 20).build());
@@ -179,16 +169,6 @@ public class AdriumConfigScreen extends Screen {
                     }
                 }
         ).bounds(this.width - btnW - 16, bottomY, btnW, 20).build());
-    }
-
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 14, 0xFFFFFF);
-
-        // Kotak informasi & dampak di bagian bawah atas tombol aksi
-        int infoY = this.height - 52;
-        guiGraphics.drawString(this.font, hoveredInfo, 16, infoY, 0xA0E7E5, false);
     }
 
     @Override
