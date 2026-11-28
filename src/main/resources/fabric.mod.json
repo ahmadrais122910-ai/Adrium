@@ -4,7 +4,10 @@
   "version": "${version}",
   "name": "Adrium",
   "description": "Zero-config rendering and draw-call optimizer for Qualcomm Adreno GPUs.",
-  "authors": ["Ahmad Rais"],
+  "icon": "assets/adrium/icon.png",
+  "authors": [
+    "Ahmad Rais"
+  ],
   "environment": "client",
   "entrypoints": {
     "client": [
