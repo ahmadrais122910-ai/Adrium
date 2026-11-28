@@ -19,8 +19,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-
-      -       - name: Compile and package JAR
+      - name: Compile and package JAR
         run: |
           mkdir -p build/classes build/libs
           CP="build/classes"
