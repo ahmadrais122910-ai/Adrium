@@ -9,7 +9,16 @@
     "Ahmad Rais"
   ],
   "environment": "client",
+{
   "entrypoints": {
+    "client": [
+      "com.adrium.opt.AdriumClient"
+    ],
+    "modmenu": [
+      "com.adrium.opt.AdriumModMenuApi"
+    ]
+  }
+}
     "client": [
       "com.adrium.optimizer.AdriumClient"
     ]
