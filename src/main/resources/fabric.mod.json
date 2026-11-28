@@ -3,13 +3,16 @@
   "id": "adrium",
   "version": "1.0.1",
   "name": "Adrium",
-  "description": "Fixed Adreno and shader-companion performance optimizer for Minecraft.",
+  "description": "Adreno TBDR, Iris/Sodium bridge, and POV/distance LOD optimizer.",
   "environment": "client",
   "entrypoints": {
     "client": [
       "com.adrium.opt.AdriumClient"
     ]
   },
+  "mixins": [
+    "adrium.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.20.1",
     "java": ">=21"
