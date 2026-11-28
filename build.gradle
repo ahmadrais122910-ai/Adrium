@@ -1,13 +1,24 @@
 plugins {
-	id 'fabric-loom' version "${loom_version}"
+	id 'fabric-loom' version '1.19-SNAPSHOT'
 	id 'maven-publish'
 }
 
-version = project.mod_version
-group = project.maven_group
+def propOrDefault = { String key, String fallback ->
+	return project.hasProperty(key) ? project.property(key).toString() : fallback
+}
+
+def mcVersion = propOrDefault('minecraft_version', '26.1.1')
+def loaderVersion = propOrDefault('loader_version', '0.20.1')
+def fabricApiVersion = propOrDefault('fabric_api_version', '0.155.3+26.1.2')
+def modVersion = propOrDefault('mod_version', '1.0.1')
+def mavenGroup = propOrDefault('maven_group', 'com.adrium.opt')
+def archivesBaseName = propOrDefault('archives_base_name', 'adrium')
+
+version = modVersion
+group = mavenGroup
 
 base {
-	archivesName = project.archives_base_name
+	archivesName = archivesBaseName
 }
 
 repositories {
@@ -23,10 +34,10 @@ repositories {
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	minecraft "com.mojang:minecraft:${mcVersion}"
 	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	modImplementation "net.fabricmc:fabric-loader:${loaderVersion}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
 	modCompileOnly "com.terraformersmc:modmenu:18.0.2"
 }
 
@@ -34,14 +45,36 @@ java {
 	toolchain {
 		languageVersion = JavaLanguageVersion.of(25)
 	}
+	withSourcesJar()
 }
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
+	it.options.encoding = "UTF-8"
+}
+
+processResources {
+	inputs.property "version", project.version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": project.version
+	}
 }
 
 jar {
 	from("LICENSE") {
 		rename { "${it}_${project.base.archivesName.get()}" }
+	}
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = project.archives_base_name
+			from components.java
+		}
+	}
+
+	repositories {
 	}
 }
