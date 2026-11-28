@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "MixinBlockEntityRenderDispatcher",
-    "MixinParticleManager"
+    "MixinParticleManager",
+    "MixinMth",
+    "MixinGlStateManager"
   ],
   "injectors": {
     "defaultRequire": 1
