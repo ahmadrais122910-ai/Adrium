@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.adrium.optimizer.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MixinBlockEntityRenderDispatcher",
+    "MixinParticleManager"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
