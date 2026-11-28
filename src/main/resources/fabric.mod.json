@@ -3,32 +3,18 @@
   "id": "adrium",
   "version": "${version}",
   "name": "Adrium",
-  "description": "Zero-config rendering and draw-call optimizer for Qualcomm Adreno GPUs.",
-  "icon": "assets/adrium/icon.png",
-  "authors": [
-    "Ahmad Rais"
-  ],
+  "description": "Adreno and shader-companion performance optimizer with Sodium-style GUI.",
   "environment": "client",
-{
   "entrypoints": {
     "client": [
       "com.adrium.opt.AdriumClient"
     ],
     "modmenu": [
-      "com.adrium.opt.AdriumModMenuApi"
-    ]
-  }
-}
-    "client": [
-      "com.adrium.optimizer.AdriumClient"
+      "com.adrium.opt.AdriumConfigScreen"
     ]
   },
-  "mixins": [
-    "adrium.mixins.json"
-  ],
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": "~26.1.1",
     "java": ">=21"
   }
 }
