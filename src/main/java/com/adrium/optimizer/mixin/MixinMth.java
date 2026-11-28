@@ -10,19 +10,19 @@ public class MixinMth {
 
     /**
      * @author Adrium
-     * @reason Menggunakan L1-cache lookup table untuk mengurangi beban ALU CPU pada Adreno/ARM64
+     * @reason Menggunakan L1-cache lookup table (Minecraft 26.1.1 menggunakan parameter double)
      */
     @Overwrite
-    public static float sin(float value) {
-        return AdrenoFastMath.sin(value);
+    public static float sin(double value) {
+        return AdrenoFastMath.sin((float) value);
     }
 
     /**
      * @author Adrium
-     * @reason Menggunakan L1-cache lookup table untuk mengurangi beban ALU CPU pada Adreno/ARM64
+     * @reason Menggunakan L1-cache lookup table (Minecraft 26.1.1 menggunakan parameter double)
      */
     @Overwrite
-    public static float cos(float value) {
-        return AdrenoFastMath.cos(value);
+    public static float cos(double value) {
+        return AdrenoFastMath.cos((float) value);
     }
 }
