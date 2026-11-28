@@ -1,4 +1,4 @@
-name: Build Adrium
+name: Build Adrium V2
 
 on:
   push:
@@ -20,29 +20,31 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      - name: Download required JARs
+      - name: Download Minecraft 26.1.1 Client, Fabric & Mixin JARs
         run: |
-          mkdir -p libs
+          mkdir -p libs mc_work
           curl -fsSL "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar" -o libs/fabric-loader.jar
           curl -fsSL "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.155.3+26.1.2/fabric-api-0.155.3+26.1.2.jar" -o libs/fabric-api.jar
           curl -fsSL "https://repo1.maven.org/maven2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar" -o libs/gson.jar
-          unzip -p libs/fabric-api.jar "META-INF/jars/fabric-api-base-*.jar" > libs/fabric-api-base.jar
+          curl -fsSL "https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar" -o libs/sponge-mixin.jar
+          unzip -p libs/fabric-api.jar "META-INF/jars/fabric-api-base-*.jar" > libs/fabric-api-base.jar || true
+
+          curl -fsSL "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json" -o mc_work/manifest.json
+          VERSION_URL=$(python3 -c "import json; m=json.load(open('mc_work/manifest.json')); print(next(v['url'] for v in m['versions'] if v['id']=='26.1.1'))")
+          curl -fsSL "$VERSION_URL" -o mc_work/26.1.1.json
+          CLIENT_URL=$(python3 -c "import json; v=json.load(open('mc_work/26.1.1.json')); print(v['downloads']['client']['url'])")
+          curl -fsSL "$CLIENT_URL" -o libs/minecraft-26.1.1-client.jar
           ls -lh libs/
 
       - name: Compile and package JAR
         run: |
           mkdir -p build/classes build/libs
           CP="build/classes:libs/*"
-          javac --release 25 -cp "$CP" -d build/classes \
-            src/main/java/com/adrium/opt/AdriumConfig.java \
-            src/main/java/com/adrium/opt/AdriumConfigManager.java \
-            src/main/java/com/adrium/opt/ShaderCompat.java \
-            src/main/java/com/adrium/opt/AdriumOptimizer.java \
-            src/main/java/com/adrium/opt/AdriumClient.java
+          JAVA_FILES=$(find src/main/java -name "*.java" | sort)
+          javac --release 25 -cp "$CP" -d build/classes $JAVA_FILES
           cp -r src/main/resources/* build/classes/
           sed -i 's/\${version}/1.0.1/g' build/classes/fabric.mod.json
           jar --create --file build/libs/adrium-1.0.1.jar -C build/classes .
-          ls -lh build/classes/com/adrium/opt/
           ls -lh build/libs/
 
       - name: Upload JAR artifact
