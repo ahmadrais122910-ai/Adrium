@@ -19,11 +19,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
+
+      - name: Download available Fabric Loader & Gson JARs
+        run: |
+          mkdir -p libs
+          curl -fsSL "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar" -o libs/fabric-loader.jar || true
+          curl -fsSL "https://repo1.maven.org/maven2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar" -o libs/gson.jar || true
+
       - name: Compile and package JAR
         run: |
-          mkdir -p build/classes build/libs
+          mkdir -p build/classes build/libs libs
           CP="build/classes"
-          if [ -d "libs" ] && ls libs/*.jar >/dev/null 2>&1; then
+          if ls libs/*.jar >/dev/null 2>&1; then
             CP="build/classes:libs/*"
           fi
           if [ -d "src/main/java" ]; then
@@ -35,8 +42,11 @@ jobs:
           if [ -d "src/main/resources" ]; then
             cp -r src/main/resources/* build/classes/ 2>/dev/null || true
           fi
-          if [ -f "build/classes/fabric.mod.json" ]; then
-            sed -i 's/\${version}/1.0.1/g' build/classes/fabric.mod.json
-          fi
           jar --create --file build/libs/adrium-1.0.1.jar -C build/classes .
-          ls -lh build/libs/.jar
+          ls -lh build/libs/
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: adrium-1.0.1
+          path: build/libs/*.jar
