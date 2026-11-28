@@ -1,24 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "adrium",
-  "version": "${version}",
+  "version": "1.0.1",
   "name": "Adrium",
-  "description": "Adreno and shader-companion performance optimizer with Sodium-style GUI.",
-  "authors": [
-    "Ahmad Rais"
-  ],
+  "description": "Fixed Adreno and shader-companion performance optimizer for Minecraft.",
   "environment": "client",
   "entrypoints": {
     "client": [
       "com.adrium.opt.AdriumClient"
-    ],
-    "modmenu": [
-      "com.adrium.opt.AdriumModMenuApi"
     ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": ">=26.1.1",
-    "java": ">=25"
+    "java": ">=21"
   }
 }
