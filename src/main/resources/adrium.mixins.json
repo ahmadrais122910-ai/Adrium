@@ -1,15 +1,15 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.adrium.optimizer.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "package": "com.adrium.opt.mixin",
+  "compatibilityLevel": "JAVA_25",
   "client": [
-    "MixinBlockEntityRenderDispatcher",
-    "MixinParticleManager",
-    "MixinMth",
-    "MixinGlStateManager"
+    "MixinCameraLodUpdater",
+    "MixinBlockEntityLod",
+    "MixinParticleLod",
+    "MixinAdrenoGlState"
   ],
   "injectors": {
-    "defaultRequire": 1
+    "defaultRequire": 0
   }
 }
