@@ -3,6 +3,30 @@
 	"id": "modid",
 	"version": "${version}",
 	"name": "Example Mod",
+	{
+  "schemaVersion": 1,
+  "id": "adrium",
+  "version": "${version}",
+  "name": "Adrium",
+  "description": "Zero-config rendering and draw-call optimizer for Qualcomm Adreno GPUs.",
+  "icon": "assets/adrium/icon.png",
+  "authors": ["Ahmad Rais"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.adrium.optimizer.AdriumClient"
+    ]
+  },
+  "mixins": [
+    "adrium.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.1.1",
+    "java": ">=21"
+  }
+}
+
 	"description": "This is an example description! Tell everyone what your mod is about!",
 	"authors": [
 		"Me!"
