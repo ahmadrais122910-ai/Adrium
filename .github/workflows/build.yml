@@ -20,32 +20,29 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      - name: Download available Fabric Loader & Gson JARs
+      - name: Download required JARs
         run: |
           mkdir -p libs
-          curl -fsSL "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar" -o libs/fabric-loader.jar || true
-          curl -fsSL "https://repo1.maven.org/maven2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar" -o libs/gson.jar || true
+          curl -fsSL "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar" -o libs/fabric-loader.jar
+          curl -fsSL "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.155.3+26.1.2/fabric-api-0.155.3+26.1.2.jar" -o libs/fabric-api.jar
+          curl -fsSL "https://repo1.maven.org/maven2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar" -o libs/gson.jar
+          unzip -p libs/fabric-api.jar "META-INF/jars/fabric-api-base-*.jar" > libs/fabric-api-base.jar
+          ls -lh libs/
 
       - name: Compile and package JAR
         run: |
-          mkdir -p build/classes build/libs libs
-          CP="build/classes"
-          if ls libs/*.jar >/dev/null 2>&1; then
-            CP="build/classes:libs/*"
-          fi
-          if [ -d "src/main/java" ]; then
-            JAVA_FILES=$(find src/main/java -name "*.java" | sort)
-            for f in $JAVA_FILES; do
-              javac --release 25 -cp "$CP" -d build/classes "$f" || true
-            done
-          fi
-          if [ -d "src/main/resources" ]; then
-            cp -r src/main/resources/* build/classes/ 2>/dev/null || true
-          fi
-          if [ -f "build/classes/fabric.mod.json" ]; then
-            sed -i 's/\${version}/1.0.1/g' build/classes/fabric.mod.json
-          fi
+          mkdir -p build/classes build/libs
+          CP="build/classes:libs/*"
+          javac --release 25 -cp "$CP" -d build/classes \
+            src/main/java/com/adrium/opt/AdriumConfig.java \
+            src/main/java/com/adrium/opt/AdriumConfigManager.java \
+            src/main/java/com/adrium/opt/ShaderCompat.java \
+            src/main/java/com/adrium/opt/AdriumOptimizer.java \
+            src/main/java/com/adrium/opt/AdriumClient.java
+          cp -r src/main/resources/* build/classes/
+          sed -i 's/\${version}/1.0.1/g' build/classes/fabric.mod.json
           jar --create --file build/libs/adrium-1.0.1.jar -C build/classes .
+          ls -lh build/classes/com/adrium/opt/
           ls -lh build/libs/
 
       - name: Upload JAR artifact
