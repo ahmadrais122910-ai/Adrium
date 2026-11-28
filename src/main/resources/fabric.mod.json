@@ -4,17 +4,21 @@
   "version": "${version}",
   "name": "Adrium",
   "description": "Adreno and shader-companion performance optimizer with Sodium-style GUI.",
+  "authors": [
+    "Ahmad Rais"
+  ],
   "environment": "client",
   "entrypoints": {
     "client": [
       "com.adrium.opt.AdriumClient"
     ],
     "modmenu": [
-      "com.adrium.opt.AdriumConfigScreen"
+      "com.adrium.opt.AdriumModMenuApi"
     ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
-    "java": ">=21"
+    "minecraft": ">=26.1.1",
+    "java": ">=25"
   }
 }
