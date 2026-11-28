@@ -49,7 +49,6 @@ public class AdriumConfigScreen extends Screen {
         int tabHeight = 22;
         int startY = 36;
 
-        // Panel kiri: Kategori ala Sodium
         Category[] categories = Category.values();
         for (int i = 0; i < categories.length; i++) {
             Category cat = categories[i];
@@ -64,7 +63,6 @@ public class AdriumConfigScreen extends Screen {
             this.addRenderableWidget(tabBtn);
         }
 
-        // Panel tengah: Kontrol opsi sesuai kategori aktif
         int optX = leftX + tabWidth + 16;
         int optWidth = Math.max(160, this.width - optX - 16);
         int optY = startY;
@@ -139,7 +137,6 @@ public class AdriumConfigScreen extends Screen {
             }
         }
 
-        // Tombol bawah: Reset & Save
         int bottomY = this.height - 28;
         int btnW = 110;
 
