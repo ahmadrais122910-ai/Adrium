@@ -4,10 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
 
-import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -17,39 +15,35 @@ public class AdriumConfigManager {
             .getConfigDir()
             .resolve("adrium.json");
 
-    private static AdriumConfig instance = new AdriumConfig();
-
-    public static AdriumConfig get() {
-        return instance;
-    }
+    private static AdriumConfig config = new AdriumConfig();
 
     public static void load() {
-        if (!Files.exists(CONFIG_PATH)) {
-            instance.sanitize();
-            save();
-            return;
-        }
-
-        try (Reader reader = Files.newBufferedReader(CONFIG_PATH, StandardCharsets.UTF_8)) {
-            AdriumConfig loaded = GSON.fromJson(reader, AdriumConfig.class);
-            if (loaded != null) {
-                instance = loaded;
+        try {
+            if (Files.exists(CONFIG_PATH)) {
+                try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
+                    AdriumConfig loaded = GSON.fromJson(reader, AdriumConfig.class);
+                    if (loaded != null) {
+                        config = loaded;
+                    }
+                }
             }
-        } catch (Exception e) {
-            instance = new AdriumConfig();
+            save();
+        } catch (Exception ignored) {
+            config = new AdriumConfig();
         }
-
-        instance.sanitize();
     }
 
     public static void save() {
-        instance.sanitize();
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
-            try (Writer writer = Files.newBufferedWriter(CONFIG_PATH, StandardCharsets.UTF_8)) {
-                GSON.toJson(instance, writer);
+            try (Writer writer = Files.newBufferedWriter(CONFIG_PATH)) {
+                GSON.toJson(config, writer);
             }
-        } catch (IOException ignored) {
+        } catch (Exception ignored) {
         }
+    }
+
+    public static AdriumConfig get() {
+        return config;
     }
 }
