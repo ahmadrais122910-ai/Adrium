@@ -1,6 +1,7 @@
 package com.adrium.opt;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -11,8 +12,13 @@ import java.util.List;
 
 public class IrisSodiumBridge {
     private static volatile boolean shaderPackActive = false;
-    private static volatile boolean shaderStateChecked = false;
+    private static volatile boolean shaderApiResolved = false;
+    private static Object irisApiInstance;
     private static Method irisIsShaderPackInUseMethod;
+
+    private static Integer savedRenderDistanceChunks = null;
+    private static boolean appliedShaderRenderScale = false;
+    private static int tickCounter = 0;
 
     public static void applyTuning() {
         AdriumConfig cfg = AdriumConfigManager.get();
@@ -24,18 +30,84 @@ public class IrisSodiumBridge {
         refreshShaderState();
     }
 
+    public static void onClientTick(Minecraft mc) {
+        AdriumConfig cfg = AdriumConfigManager.get();
+        if (!cfg.enabled) {
+            restoreRenderDistanceIfNeeded(mc);
+            return;
+        }
+
+        // Cek status shader setiap 40 tick (~2 detik) agar ringan
+        if (++tickCounter % 40 == 0) {
+            refreshShaderState();
+            applyShaderRenderDistanceScale(mc, cfg);
+        }
+    }
+
+    public static void onWorldJoinOrLeave(Minecraft mc, boolean joining) {
+        AdriumConfig cfg = AdriumConfigManager.get();
+        if (!joining) {
+            restoreRenderDistanceIfNeeded(mc);
+            if (cfg.enabled && cfg.cleanMemoryOnWorldChange) {
+                System.gc();
+            }
+            return;
+        }
+
+        if (cfg.enabled && cfg.enableIrisSodiumBridge) {
+            applyTuning();
+            applyShaderRenderDistanceScale(mc, cfg);
+        }
+    }
+
+    private static void applyShaderRenderDistanceScale(Minecraft mc, AdriumConfig cfg) {
+        if (mc == null || mc.options == null) return;
+
+        if (!cfg.enableShaderRenderDistanceScale || !shaderPackActive) {
+            restoreRenderDistanceIfNeeded(mc);
+            return;
+        }
+
+        try {
+            int currentDist = mc.options.renderDistance().get();
+            if (!appliedShaderRenderScale) {
+                savedRenderDistanceChunks = currentDist;
+                if (currentDist > cfg.shaderMaxRenderDistanceChunks) {
+                    mc.options.renderDistance().set(cfg.shaderMaxRenderDistanceChunks);
+                    appliedShaderRenderScale = true;
+                }
+            } else if (currentDist > cfg.shaderMaxRenderDistanceChunks) {
+                mc.options.renderDistance().set(cfg.shaderMaxRenderDistanceChunks);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void restoreRenderDistanceIfNeeded(Minecraft mc) {
+        if (!appliedShaderRenderScale || savedRenderDistanceChunks == null) return;
+        try {
+            if (mc != null && mc.options != null) {
+                mc.options.renderDistance().set(savedRenderDistanceChunks);
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            savedRenderDistanceChunks = null;
+            appliedShaderRenderScale = false;
+        }
+    }
+
     public static void refreshShaderState() {
         try {
-            if (!shaderStateChecked) {
+            if (!shaderApiResolved) {
                 Class<?> irisApiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-                Object apiInstance = irisApiClass.getMethod("getInstance").invoke(null);
-                irisIsShaderPackInUseMethod = apiInstance.getClass().getMethod("isShaderPackInUse");
-                shaderStateChecked = true;
+                irisApiInstance = irisApiClass.getMethod("getInstance").invoke(null);
+                if (irisApiInstance != null) {
+                    irisIsShaderPackInUseMethod = irisApiInstance.getClass().getMethod("isShaderPackInUse");
+                }
+                shaderApiResolved = true;
             }
-            if (irisIsShaderPackInUseMethod != null) {
-                Class<?> irisApiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-                Object apiInstance = irisApiClass.getMethod("getInstance").invoke(null);
-                Object result = irisIsShaderPackInUseMethod.invoke(apiInstance);
+            if (irisApiInstance != null && irisIsShaderPackInUseMethod != null) {
+                Object result = irisIsShaderPackInUseMethod.invoke(irisApiInstance);
                 shaderPackActive = (result instanceof Boolean) && (Boolean) result;
             }
         } catch (Throwable ignored) {
@@ -54,18 +126,23 @@ public class IrisSodiumBridge {
             List<String> updated = new ArrayList<>();
             boolean setDebugFalse = false;
             boolean setShadowDist = false;
+            boolean changed = false;
 
             for (String line : lines) {
                 if (line.startsWith("enableDebugOptions=")) {
+                    if (!"enableDebugOptions=false".equals(line)) changed = true;
                     updated.add("enableDebugOptions=false");
                     setDebugFalse = true;
                 } else if (line.startsWith("shadowDistance=")) {
+                    String targetVal = "shadowDistance=" + maxShadowDistance;
                     try {
                         int current = Integer.parseInt(line.substring("shadowDistance=".length()).trim());
-                        updated.add("shadowDistance=" + Math.min(current, maxShadowDistance));
-                    } catch (NumberFormatException e) {
-                        updated.add("shadowDistance=" + maxShadowDistance);
+                        int next = Math.min(current, maxShadowDistance);
+                        targetVal = "shadowDistance=" + next;
+                    } catch (NumberFormatException ignored) {
                     }
+                    if (!targetVal.equals(line)) changed = true;
+                    updated.add(targetVal);
                     setShadowDist = true;
                 } else {
                     updated.add(line);
@@ -73,11 +150,15 @@ public class IrisSodiumBridge {
             }
             if (!setDebugFalse) {
                 updated.add("enableDebugOptions=false");
+                changed = true;
             }
             if (!setShadowDist) {
                 updated.add("shadowDistance=" + maxShadowDistance);
+                changed = true;
             }
-            Files.write(irisProps, updated, StandardCharsets.UTF_8);
+            if (changed) {
+                Files.write(irisProps, updated, StandardCharsets.UTF_8);
+            }
         } catch (Exception ignored) {
         }
     }
@@ -86,9 +167,11 @@ public class IrisSodiumBridge {
         try {
             if (!Files.exists(sodiumJson)) return;
             String content = Files.readString(sodiumJson, StandardCharsets.UTF_8);
-            content = content.replaceAll("\"cpu_render_ahead_limit\"\\s*:\\s*\\d+",
+            String updated = content.replaceAll("\"cpu_render_ahead_limit\"\\s*:\\s*\\d+",
                     "\"cpu_render_ahead_limit\": " + renderAheadLimit);
-            Files.writeString(sodiumJson, content, StandardCharsets.UTF_8);
+            if (!updated.equals(content)) {
+                Files.writeString(sodiumJson, updated, StandardCharsets.UTF_8);
+            }
         } catch (Exception ignored) {
         }
     }
