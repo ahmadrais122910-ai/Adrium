@@ -19,6 +19,7 @@ public class IrisSodiumBridge {
     private static Integer savedRenderDistanceChunks = null;
     private static boolean appliedShaderRenderScale = false;
     private static int tickCounter = 0;
+    private static Object lastLevelRef = null;
 
     public static void applyTuning() {
         AdriumConfig cfg = AdriumConfigManager.get();
@@ -31,13 +32,21 @@ public class IrisSodiumBridge {
     }
 
     public static void onClientTick(Minecraft mc) {
+        if (mc == null) return;
         AdriumConfig cfg = AdriumConfigManager.get();
+
+        Object currentLevel = mc.level;
+        if (currentLevel != lastLevelRef) {
+            boolean joining = currentLevel != null;
+            lastLevelRef = currentLevel;
+            onWorldJoinOrLeave(mc, joining);
+        }
+
         if (!cfg.enabled) {
             restoreRenderDistanceIfNeeded(mc);
             return;
         }
 
-        // Cek status shader setiap 40 tick (~2 detik) agar ringan
         if (++tickCounter % 40 == 0) {
             refreshShaderState();
             applyShaderRenderDistanceScale(mc, cfg);
