@@ -27,10 +27,21 @@ public class AdriumConfigManager {
                     }
                 }
             }
+            sanitize();
             save();
         } catch (Exception ignored) {
             config = new AdriumConfig();
+            sanitize();
         }
+    }
+
+    public static void sanitize() {
+        if (config.maxParticleDistance < 4.0) config.maxParticleDistance = 4.0;
+        if (config.maxParticleDistance > 64.0) config.maxParticleDistance = 64.0;
+        if (config.irisMaxShadowDistance < 16) config.irisMaxShadowDistance = 16;
+        if (config.irisMaxShadowDistance > 256) config.irisMaxShadowDistance = 256;
+        if (config.sodiumRenderAheadLimit < 0) config.sodiumRenderAheadLimit = 0;
+        if (config.sodiumRenderAheadLimit > 9) config.sodiumRenderAheadLimit = 9;
     }
 
     public static void save() {
