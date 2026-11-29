@@ -19,6 +19,16 @@ public class PovAndDistanceLodManager {
         renderDistanceChunks = Math.max(2, renderDistChunks);
     }
 
+    public static double getEffectiveParticleDistance() {
+        AdriumConfig cfg = AdriumConfigManager.get();
+        if (!cfg.enabled || !cfg.enableParticleDistanceLimit) {
+            return 32.0;
+        }
+        return IrisSodiumBridge.isShaderPackActive()
+                ? cfg.shaderActiveMaxParticleDistance
+                : cfg.maxParticleDistance;
+    }
+
     public static double getEffectiveChunkRenderDistanceBlocks(int renderDist) {
         return Math.max(16.0, Math.max(2, renderDist) * 16.0);
     }
@@ -42,7 +52,7 @@ public class PovAndDistanceLodManager {
         double dx = x - cX;
         double dy = y - cY;
         double dz = z - cZ;
-        double maxDist = cfg.maxParticleDistance;
+        double maxDist = getEffectiveParticleDistance();
         return (dx * dx + dy * dy + dz * dz) <= (maxDist * maxDist);
     }
 
