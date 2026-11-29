@@ -36,19 +36,22 @@ public class AdriumConfigManager {
     }
 
     public static void sanitize() {
-        if (config.maxParticleDistance < 4.0) config.maxParticleDistance = 4.0;
+        if (config.maxParticleDistance < 2.0) config.maxParticleDistance = 2.0;
         if (config.maxParticleDistance > 64.0) config.maxParticleDistance = 64.0;
 
-        if (config.shaderActiveMaxParticleDistance < 2.0) config.shaderActiveMaxParticleDistance = 2.0;
+        if (config.shaderActiveMaxParticleDistance < 1.0) config.shaderActiveMaxParticleDistance = 1.0;
         if (config.shaderActiveMaxParticleDistance > config.maxParticleDistance) {
             config.shaderActiveMaxParticleDistance = config.maxParticleDistance;
         }
 
-        if (config.irisMaxShadowDistance < 16) config.irisMaxShadowDistance = 16;
+        if (config.irisMaxShadowDistance < 8) config.irisMaxShadowDistance = 8;
         if (config.irisMaxShadowDistance > 256) config.irisMaxShadowDistance = 256;
 
         if (config.sodiumRenderAheadLimit < 0) config.sodiumRenderAheadLimit = 0;
         if (config.sodiumRenderAheadLimit > 9) config.sodiumRenderAheadLimit = 9;
+
+        if (config.shaderMaxRenderDistanceChunks < 4) config.shaderMaxRenderDistanceChunks = 4;
+        if (config.shaderMaxRenderDistanceChunks > 32) config.shaderMaxRenderDistanceChunks = 32;
     }
 
     public static void save() {
