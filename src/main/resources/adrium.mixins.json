@@ -4,6 +4,8 @@
   "package": "com.adrium.opt.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "MixinAdrenoGlState",
+    "MixinAdriumMinecraft",
     "MixinParticleLod"
   ],
   "injectors": {
