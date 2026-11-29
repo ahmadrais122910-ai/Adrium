@@ -4,10 +4,7 @@
   "package": "com.adrium.opt.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "MixinCameraLodUpdater",
-    "MixinBlockEntityLod",
-    "MixinParticleLod",
-    "MixinAdrenoGlState"
+    "MixinParticleLod"
   ],
   "injectors": {
     "defaultRequire": 0
