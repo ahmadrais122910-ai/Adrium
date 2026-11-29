@@ -1,27 +1,20 @@
 package com.adrium.opt;
 
 public class AdriumOptimizer {
-    public static double getEffectiveCullingDistance() {
+    public static double getEffectiveBlockEntityDistance() {
         AdriumConfig cfg = AdriumConfigManager.get();
-        if (!cfg.enabled || !cfg.enablePovAndDistanceLod) {
-            return cfg.maxBlockEntityDistance;
-        }
-        return cfg.maxBlockEntityDistance;
+        return cfg.enabled ? cfg.maxParticleDistance : 64.0;
     }
 
-    public static boolean shouldSkipEntityOrParticle(double x, double y, double z, boolean isParticle) {
+    public static double getEffectiveParticleDistance() {
         AdriumConfig cfg = AdriumConfigManager.get();
-        if (!cfg.enabled || !cfg.enablePovAndDistanceLod) {
-            return false;
+        if (!cfg.enabled || !cfg.enableParticleDistanceLimit) {
+            return 32.0;
         }
-        if (isParticle) {
-            return !PovAndDistanceLodManager.shouldRenderParticle(x, y, z);
-        }
-        return !PovAndDistanceLodManager.shouldRenderBlockEntity(x, y, z);
+        return cfg.maxParticleDistance;
     }
 
-    public static boolean isAdrenoCacheEnabled() {
-        AdriumConfig cfg = AdriumConfigManager.get();
-        return cfg.enabled && cfg.enableAdrenoStateCache;
+    public static boolean isAdrenoStateCacheEnabled() {
+        return false;
     }
 }
