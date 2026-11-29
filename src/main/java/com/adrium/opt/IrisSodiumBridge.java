@@ -14,27 +14,39 @@ public class IrisSodiumBridge {
         if (!cfg.enabled || !cfg.enableIrisSodiumBridge) return;
 
         Path configDir = FabricLoader.getInstance().getConfigDir();
-        tuneIrisProperties(configDir.resolve("iris.properties"));
+        tuneIrisProperties(configDir.resolve("iris.properties"), cfg.irisMaxShadowDistance);
         tuneSodiumOptions(configDir.resolve("sodium-options.json"), cfg.sodiumRenderAheadLimit);
     }
 
-    private static void tuneIrisProperties(Path irisProps) {
+    private static void tuneIrisProperties(Path irisProps, int maxShadowDistance) {
         try {
             if (!Files.exists(irisProps)) return;
             List<String> lines = Files.readAllLines(irisProps, StandardCharsets.UTF_8);
             List<String> updated = new ArrayList<>();
             boolean setDebugFalse = false;
+            boolean setShadowDist = false;
 
             for (String line : lines) {
                 if (line.startsWith("enableDebugOptions=")) {
                     updated.add("enableDebugOptions=false");
                     setDebugFalse = true;
+                } else if (line.startsWith("shadowDistance=")) {
+                    try {
+                        int current = Integer.parseInt(line.substring("shadowDistance=".length()).trim());
+                        updated.add("shadowDistance=" + Math.min(current, maxShadowDistance));
+                    } catch (NumberFormatException e) {
+                        updated.add("shadowDistance=" + maxShadowDistance);
+                    }
+                    setShadowDist = true;
                 } else {
                     updated.add(line);
                 }
             }
             if (!setDebugFalse) {
                 updated.add("enableDebugOptions=false");
+            }
+            if (!setShadowDist) {
+                updated.add("shadowDistance=" + maxShadowDistance);
             }
             Files.write(irisProps, updated, StandardCharsets.UTF_8);
         } catch (Exception ignored) {
