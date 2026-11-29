@@ -2,6 +2,7 @@ package com.adrium.opt;
 
 import net.fabricmc.loader.api.FabricLoader;
 
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -9,6 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class IrisSodiumBridge {
+    private static volatile boolean shaderPackActive = false;
+    private static volatile boolean shaderStateChecked = false;
+    private static Method irisIsShaderPackInUseMethod;
+
     public static void applyTuning() {
         AdriumConfig cfg = AdriumConfigManager.get();
         if (!cfg.enabled || !cfg.enableIrisSodiumBridge) return;
@@ -16,6 +21,30 @@ public class IrisSodiumBridge {
         Path configDir = FabricLoader.getInstance().getConfigDir();
         tuneIrisProperties(configDir.resolve("iris.properties"), cfg.irisMaxShadowDistance);
         tuneSodiumOptions(configDir.resolve("sodium-options.json"), cfg.sodiumRenderAheadLimit);
+        refreshShaderState();
+    }
+
+    public static void refreshShaderState() {
+        try {
+            if (!shaderStateChecked) {
+                Class<?> irisApiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                Object apiInstance = irisApiClass.getMethod("getInstance").invoke(null);
+                irisIsShaderPackInUseMethod = apiInstance.getClass().getMethod("isShaderPackInUse");
+                shaderStateChecked = true;
+            }
+            if (irisIsShaderPackInUseMethod != null) {
+                Class<?> irisApiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                Object apiInstance = irisApiClass.getMethod("getInstance").invoke(null);
+                Object result = irisIsShaderPackInUseMethod.invoke(apiInstance);
+                shaderPackActive = (result instanceof Boolean) && (Boolean) result;
+            }
+        } catch (Throwable ignored) {
+            shaderPackActive = false;
+        }
+    }
+
+    public static boolean isShaderPackActive() {
+        return shaderPackActive;
     }
 
     private static void tuneIrisProperties(Path irisProps, int maxShadowDistance) {
