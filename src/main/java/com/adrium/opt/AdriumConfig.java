@@ -13,10 +13,10 @@ public class AdriumConfig {
     public int irisMaxShadowDistance = 32;
     public int sodiumRenderAheadLimit = 2;
 
-    // Menurunkan render distance sementara saat shader aktif agar fillrate/VRAM Adreno tidak jebol
+    // Menurunkan render distance sementara saat shader aktif
     public boolean enableShaderRenderDistanceScale = true;
     public int shaderMaxRenderDistanceChunks = 8;
 
-    // 3. Pembersihan memori saat pindah world / keluar world (mengurangi stutter lintas sesi)
+    // 3. Pembersihan memori saat pindah world / keluar world
     public boolean cleanMemoryOnWorldChange = true;
 }
