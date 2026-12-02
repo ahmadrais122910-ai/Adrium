@@ -1,9 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "adrium",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": "Adrium",
-  "description": "Adreno TBDR, Iris/Sodium bridge, and POV/distance LOD optimizer.",
+  "description": "Performance and shader tuning optimization mod for Minecraft 26.1.2 (Fabric).",
+  "authors": ["Ahmad Rais"],
+  "license": "MIT",
   "environment": "client",
   "entrypoints": {
     "client": [
@@ -15,6 +17,7 @@
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
-    "java": ">=21"
+    "minecraft": "~26.1",
+    "java": ">=25"
   }
 }
