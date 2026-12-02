@@ -3,6 +3,7 @@ package com.adrium.opt;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -35,7 +36,7 @@ public class IrisSodiumBridge {
         if (mc == null) return;
         AdriumConfig cfg = AdriumConfigManager.get();
 
-        Object currentLevel = mc.level;
+        Object currentLevel = resolveCurrentLevel(mc);
         if (currentLevel != lastLevelRef) {
             boolean joining = currentLevel != null;
             lastLevelRef = currentLevel;
@@ -69,36 +70,94 @@ public class IrisSodiumBridge {
         }
     }
 
+    private static Object resolveCurrentLevel(Minecraft mc) {
+        try {
+            Field f = mc.getClass().getField("level");
+            return f.get(mc);
+        } catch (Throwable ignored) {
+        }
+        try {
+            Field f = mc.getClass().getDeclaredField("level");
+            f.setAccessible(true);
+            return f.get(mc);
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static Object resolveOptions(Minecraft mc) {
+        try {
+            Field f = mc.getClass().getField("options");
+            return f.get(mc);
+        } catch (Throwable ignored) {
+        }
+        try {
+            Field f = mc.getClass().getDeclaredField("options");
+            f.setAccessible(true);
+            return f.get(mc);
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static Integer getRenderDistanceValue(Minecraft mc) {
+        try {
+            Object options = resolveOptions(mc);
+            if (options == null) return null;
+            Method m = options.getClass().getMethod("renderDistance");
+            Object optionInstance = m.invoke(options);
+            if (optionInstance != null) {
+                Method getVal = optionInstance.getClass().getMethod("get");
+                Object val = getVal.invoke(optionInstance);
+                if (val instanceof Integer) return (Integer) val;
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static void setRenderDistanceValue(Minecraft mc, int chunks) {
+        try {
+            Object options = resolveOptions(mc);
+            if (options == null) return;
+            Method m = options.getClass().getMethod("renderDistance");
+            Object optionInstance = m.invoke(options);
+            if (optionInstance != null) {
+                Method setVal = optionInstance.getClass().getMethod("set", Object.class);
+                setVal.invoke(optionInstance, chunks);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static void applyShaderRenderDistanceScale(Minecraft mc, AdriumConfig cfg) {
-        if (mc == null || mc.options == null) return;
+        if (mc == null) return;
 
         if (!cfg.enableShaderRenderDistanceScale || !shaderPackActive) {
             restoreRenderDistanceIfNeeded(mc);
             return;
         }
 
-        try {
-            int currentDist = mc.options.renderDistance().get();
-            if (!appliedShaderRenderScale) {
-                savedRenderDistanceChunks = currentDist;
-                if (currentDist > cfg.shaderMaxRenderDistanceChunks) {
-                    mc.options.renderDistance().set(cfg.shaderMaxRenderDistanceChunks);
-                    appliedShaderRenderScale = true;
-                }
-            } else if (currentDist > cfg.shaderMaxRenderDistanceChunks) {
-                mc.options.renderDistance().set(cfg.shaderMaxRenderDistanceChunks);
+        Integer currentDist = getRenderDistanceValue(mc);
+        if (currentDist == null) return;
+
+        if (!appliedShaderRenderScale) {
+            savedRenderDistanceChunks = currentDist;
+            if (currentDist > cfg.shaderMaxRenderDistanceChunks) {
+                setRenderDistanceValue(mc, cfg.shaderMaxRenderDistanceChunks);
+                appliedShaderRenderScale = true;
             }
-        } catch (Throwable ignored) {
+        } else if (currentDist > cfg.shaderMaxRenderDistanceChunks) {
+            setRenderDistanceValue(mc, cfg.shaderMaxRenderDistanceChunks);
         }
     }
 
     private static void restoreRenderDistanceIfNeeded(Minecraft mc) {
         if (!appliedShaderRenderScale || savedRenderDistanceChunks == null) return;
         try {
-            if (mc != null && mc.options != null) {
-                mc.options.renderDistance().set(savedRenderDistanceChunks);
+            if (mc != null) {
+                setRenderDistanceValue(mc, savedRenderDistanceChunks);
             }
-        } catch (Throwable ignored) {
         } finally {
             savedRenderDistanceChunks = null;
             appliedShaderRenderScale = false;
