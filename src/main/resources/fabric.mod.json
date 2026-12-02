@@ -1,20 +1,15 @@
 {
-	"schemaVersion": 1,
-	"id": "modid",
-	"version": "${version}",
-	"name": "Example Mod",
-	{
   "schemaVersion": 1,
   "id": "adrium",
-  "version": "${version}",
+  "version": "1.0.2",
   "name": "Adrium",
-  "description": "Zero-config rendering and draw-call optimizer for Qualcomm Adreno GPUs.",
-  "icon": "assets/adrium/icon.png",
+  "description": "Performance and shader tuning optimization mod for Minecraft 26.1.2 (Fabric).",
   "authors": ["Ahmad Rais"],
+  "license": "MIT",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.adrium.optimizer.AdriumClient"
+      "com.adrium.opt.AdriumClient"
     ]
   },
   "mixins": [
@@ -22,41 +17,7 @@
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": "~26.1.1",
-    "java": ">=21"
+    "minecraft": "~26.1",
+    "java": ">=25"
   }
-}
-
-	"description": "This is an example description! Tell everyone what your mod is about!",
-	"authors": [
-		"Me!"
-	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
-	"license": "CC0-1.0",
-	"icon": "assets/modid/icon.png",
-	"environment": "*",
-	"entrypoints": {
-		"main": [
-			"com.example.ExampleMod"
-		],
-		"client": [
-			"com.example.client.ExampleModClient"
-		]
-	},
-	"mixins": [
-		"modid.mixins.json",
-		{
-			"config": "modid.client.mixins.json",
-			"environment": "client"
-		}
-	],
-	"depends": {
-		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
-		"java": ">=25",
-		"fabric-api": "*"
-	}
 }
